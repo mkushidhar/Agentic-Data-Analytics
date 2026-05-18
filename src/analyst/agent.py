@@ -8,12 +8,15 @@ from .prompt import LEAD_ANALYST_INSTRUCTION
 Data_architect = AgentTool(agent=Data_Architect)
 Sql_query_agent = AgentTool(agent=sql_query_agent)
 
-Lead_analyst_agent= Agent(
-    model='gemini-2.5-flash',
-    name='lead_analyst',
+Lead_analyst_agent = Agent(
+    model="gemini-2.5-flash",
+    name="lead_analyst",
     description="Acts as the primary interface for the user. Evaluates the user's business question, coordinates requests between the sub-agents, and formats the final raw data into a comprehensive, professional report. Manages the system's Memory Bank to store user preferences.",
     instruction=LEAD_ANALYST_INSTRUCTION,
-    tools= [Data_architect,Sql_query_agent,]
+    tools=[
+        Data_architect,
+        Sql_query_agent,
+    ],
 )
 
 

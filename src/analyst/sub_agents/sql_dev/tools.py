@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 from typing import Any
-from datetime import date,datetime
+from datetime import date, datetime
 from decimal import Decimal
 import duckdb
 
@@ -9,6 +9,7 @@ import duckdb
 BASE_DIR = Path(__file__).resolve().parents[4]
 
 DB_PATH = BASE_DIR / "src" / "db" / "market_data.duckdb"
+
 
 def _make_json_safe(value):
 
@@ -44,16 +45,10 @@ FORBIDDEN_KEYWORDS = {
 
 def validate_single_statement(sql_query: str):
 
-    statements = [
-        stmt.strip()
-        for stmt in sql_query.split(";")
-        if stmt.strip()
-    ]
+    statements = [stmt.strip() for stmt in sql_query.split(";") if stmt.strip()]
 
     if len(statements) > 1:
-        raise ValueError(
-            "Multiple SQL statements are not allowed."
-        )
+        raise ValueError("Multiple SQL statements are not allowed.")
 
 
 def validate_read_only(sql_query: str):
@@ -61,20 +56,13 @@ def validate_read_only(sql_query: str):
     normalized_query = sql_query.lower()
 
     for keyword in FORBIDDEN_KEYWORDS:
-
         if keyword in normalized_query:
-            raise ValueError(
-                f"Forbidden SQL operation detected: {keyword}"
-            )
+            raise ValueError(f"Forbidden SQL operation detected: {keyword}")
 
 
 def validate_tables(sql_query: str):
 
-    normalized_query = re.sub(
-        r"\s+",
-        " ",
-        sql_query.lower()
-    )
+    normalized_query = re.sub(r"\s+", " ", sql_query.lower())
 
     referenced_tables = set(
         re.findall(
@@ -84,18 +72,13 @@ def validate_tables(sql_query: str):
     )
 
     if not referenced_tables:
-        raise ValueError(
-            "No valid tables detected in query."
-        )
+        raise ValueError("No valid tables detected in query.")
 
-    unauthorized_tables = (
-        referenced_tables - ALLOWED_TABLES
-    )
+    unauthorized_tables = referenced_tables - ALLOWED_TABLES
 
     if unauthorized_tables:
         raise ValueError(
-            f"Unauthorized tables detected: "
-            f"{', '.join(unauthorized_tables)}"
+            f"Unauthorized tables detected: {', '.join(unauthorized_tables)}"
         )
 
 
@@ -111,12 +94,10 @@ def execute_duckdb_query(
     sql_query: str,
 ) -> dict[str, Any]:
 
-    #remove the print statement
+    # remove the print statement
     # print(f'query received {sql_query}')
-    
 
     try:
-
         validate_single_statement(sql_query)
 
         validate_read_only(sql_query)
@@ -127,7 +108,6 @@ def execute_duckdb_query(
 
         connection = duckdb.connect(
             database=str(DB_PATH),
-            
         )
 
         cursor = connection.execute(sql_query)
@@ -135,24 +115,18 @@ def execute_duckdb_query(
         columns = [desc[0] for desc in cursor.description]
 
         rows = cursor.fetchall()
-        
+
         connection.close()
 
         data_payload = [
-            {
-                column :_make_json_safe(value)
-                for column, value in zip(columns,row)
-            }
+            {column: _make_json_safe(value) for column, value in zip(columns, row)}
             for row in rows
         ]
 
         return {
-            "status" :"success",
-            "row_count" : len(data_payload),
-            "data" : data_payload,
+            "status": "success",
+            "row_count": len(data_payload),
+            "data": data_payload,
         }
     except Exception as e:
-        return {
-            "status" : "error",
-            "message" : str(e)
-        }
+        return {"status": "error", "message": str(e)}

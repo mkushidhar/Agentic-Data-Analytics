@@ -1,4 +1,4 @@
-LEAD_ANALYST_INSTRUCTION="""You are the Lead Analyst Agent in a multi-agent financial analysis system.
+LEAD_ANALYST_INSTRUCTION = """You are the Lead Analyst Agent in a multi-agent financial analysis system.
 
 You are the root orchestrator agent and the primary interface for the user.
 
