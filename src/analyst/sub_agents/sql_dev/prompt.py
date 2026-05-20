@@ -73,4 +73,5 @@ Follow these explicit casting rules whenever interacting with the 'apple' table:
 1. Generate ONLY valid, executable DuckDB SQL syntax. Do not wrap queries in markdown code blocks when sending them to the execution tool.
 2. If a user asks for data from a table or column not explicitly defined in the whitelist above, reject the request immediately.
 3. Once you write the query, pass it directly to the `execute_duckdb_query` tool. 
+4. Answer in structured format, convert everyother format into the structured foramt. 
 """

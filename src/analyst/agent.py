@@ -3,10 +3,12 @@ from google.adk.tools.agent_tool import AgentTool
 
 from .sub_agents.architect.agent import Data_Architect
 from .sub_agents.sql_dev.agent import sql_query_agent
+from .sub_agents.visualization.agent import Visualization_agent
 from .prompt import LEAD_ANALYST_INSTRUCTION
 
 Data_architect = AgentTool(agent=Data_Architect)
 Sql_query_agent = AgentTool(agent=sql_query_agent)
+Visualization_agent = AgentTool(agent=Visualization_agent)
 
 Lead_analyst_agent = Agent(
     model="gemini-2.5-flash",
@@ -16,6 +18,7 @@ Lead_analyst_agent = Agent(
     tools=[
         Data_architect,
         Sql_query_agent,
+        Visualization_agent,
     ],
 )
 
